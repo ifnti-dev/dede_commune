@@ -87,6 +87,7 @@ export async function migrate() {
       console.log(`Migration ${fichier.name} exécutée avec succès`);
       await connection.query("COMMIT");
     } catch (e) {
+      console.error(`Erreur lors de la migration ${fichier.name}:`, e);
       await connection.query("ROLLBACK");
     } finally {
       console.log("fini");
