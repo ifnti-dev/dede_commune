@@ -5,6 +5,7 @@ import { pinoLoggerHandlerMiddleware } from './middlewares/pino_logger_handler_m
 import booksRouter from './routes/book_router.js';
 // import { AppError } from './types/api_error.js';
 import { logger } from './utils/logger.js';
+import tracesRouter from './routes/trace_router.js';
 
 const server = express();
 
@@ -21,6 +22,8 @@ server.use(pinoLoggerHandlerMiddleware(logger));
 // });
 
 server.use('/books', booksRouter);
+server.use('/traces', tracesRouter);
+
 
 server.use(apiErrorHandlerMiddleware);
 
