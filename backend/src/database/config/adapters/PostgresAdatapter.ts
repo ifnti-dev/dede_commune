@@ -2,8 +2,15 @@ import pg, { type QueryResultRow } from "pg";
 import type { DatabaseAdapter } from "./DatabaseAdapter.js";
 
 export class PostgresAdapter implements DatabaseAdapter {
-  readonly dbType = "postgresql";
   private pool: pg.Pool | null = null;
+
+  getPool(): pg.Pool {
+    if (!this.pool) {
+      throw new Error("La connexion a postgresql n est pas initialisé ");
+    }
+
+    return this.pool;
+  }
 
   async initConnection(): Promise<void> {
     const pool = new pg.Pool({
@@ -28,18 +35,10 @@ export class PostgresAdapter implements DatabaseAdapter {
     }
   }
 
-  async executeQuery<T extends QueryResultRow>(query: string): Promise<T[]> {
+  async executeQuery<T>(query: string): Promise<T> {
     const pool = this.getPool();
     const result = await pool.query(query);
-    return result.rows;
-  }
-
-  getPool(): pg.Pool {
-    if (!this.pool) {
-      throw new Error("La connexion a postgresql n est pas initialisé ");
-    }
-
-    return this.pool;
+    return result.rows as T;
   }
 }
 

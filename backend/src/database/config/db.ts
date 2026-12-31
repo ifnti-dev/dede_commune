@@ -1,35 +1,44 @@
 import "dotenv/config";
-import pg from "pg";
 import fs, { readFile } from "node:fs/promises";
-import {
-  getAdapter,
-  type DatabaseAdapter,
-} from "./adapters/DatabaseAdapter.js";
+import { type DatabaseAdapter } from "./adapters/DatabaseAdapter.js";
+import { PostgresAdapter } from "./adapters/PostgresAdatapter.js";
+import { AppError } from "../../types/api_error.js";
 
 export class Database {
-  private static instance: Promise<Database> | null = null;
-  private readonly connection: DatabaseAdapter;
+  private static instance: Database | null = null;
+  private adapter: DatabaseAdapter;
 
   private constructor() {
-    this.connection = getAdapter();
+    this.adapter = this.createAdapterInstance();
   }
 
-  static async instanceDatabase(): Promise<Database> {
+  static async getInstance(): Promise<Database> {
     if (!Database.instance) {
-      Database.instance = (async () => {
-        const instance = new Database();
-        await instance.connection.initConnection();
-        return instance;
-      })();
+      const db = new Database();
+      await db.adapter.initConnection();;
+      Database.instance = db;
     }
-
     return Database.instance;
   }
 
-  getConnection(): DatabaseAdapter {
-    return this.connection;
+  private createAdapterInstance(): DatabaseAdapter {
+    switch (process.env.DB_TYPE) {
+      case "postgresql":
+        return new PostgresAdapter();
+      default:
+        throw new AppError("INTERNAL_ERROR", "Base de données non supportée:");
+    }
   }
+
+	getAdapter(): DatabaseAdapter {
+    return this.adapter;
+  }
+
 }
+
+// new Database() -> ref01
+// new Database() -> ref01 ou ref02
+// new Database() -> ref01 ou ref03
 
 export async function migrate() {
   const migrationsDirUrl = new URL(
@@ -37,34 +46,30 @@ export async function migrate() {
     import.meta.url,
   );
 
-  const fichiers = await fs.readdir(migrationsDirUrl, { withFileTypes: true });
+  const fichiers = (
+    await fs.readdir(migrationsDirUrl, { withFileTypes: true })
+  ).filter((fichier) => fichier.isFile());
 
-  console.log(fichiers);
+  const instance = await Database.getInstance();
+  const adapter = instance.getAdapter();
 
-  const instance = Database.instanceDatabase();
-  const connection = (await instance).getConnection();
+  try {
+    for (const fichier of fichiers) {
+      const migrationUrl = new URL(
+        `../../../src/database/migrations/${fichier.name}`,
+        import.meta.url,
+      );
+      const sql = await readFile(migrationUrl, "utf-8");
 
-  for (const fichier of fichiers) {
-    if (!fichier.isFile()) {
-      continue;
+      try {
+        await adapter.executeQuery(sql);
+        console.log(`Migration ${fichier.name} exécutée avec succès`);
+      } catch (error) {
+        console.error(`Échec de la migration ${fichier.name}:`, error);
+        throw error;
+      }
     }
-
-    const migrationUrl = new URL(
-      `../../../src/database/migrations/${fichier.name}`,
-      import.meta.url,
-    );
-    const req = await readFile(migrationUrl, "utf-8");
-
-    try {
-      await connection.executeQuery("BEGIN");
-      await connection.executeQuery(req);
-      console.log(`Migration ${fichier.name} exécutée avec succès`);
-      await connection.executeQuery("COMMIT");
-    } catch (e) {
-      await connection.executeQuery("ROLLBACK");
-    } finally {
-      console.log("fini");
-    }
+  } finally {
+    await adapter.closeConnection();
   }
-  connection.closeConnection();
 }

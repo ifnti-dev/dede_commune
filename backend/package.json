@@ -7,7 +7,7 @@
 		"dev": "tsc --watch",
 		"build": "tsc",
 		"start": "node dist/main.js",
-		"migrate": "node dist/database/config/run.js",
+		"migrate": "pnpm run build && node dist/database/config/run.js",
 		"make:migration": "bash script/make-migration.sh",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
