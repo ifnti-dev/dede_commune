@@ -1,60 +1,33 @@
 import "dotenv/config";
 import pg from "pg";
 import fs, { readFile } from "node:fs/promises";
-import mysql from "mysql2/promise";
+import {
+  getAdapter,
+  type DatabaseAdapter,
+} from "./adapters/DatabaseAdapter.js";
 
-const { Pool } = pg;
-
-class Database {
-  private static instance: Database | null = null;
-  private connection: any;
+export class Database {
+  private static instance: Promise<Database> | null = null;
+  private readonly connection: DatabaseAdapter;
 
   private constructor() {
-    const dbType = process.env.DB_TYPE;
-
-    switch (dbType) {
-      case "postgresql":
-        this.connection = new Pool({
-          connectionString: process.env.DATABASE_URL,
-        });
-        break;
-
-      case "mysql":
-        this.connection = mysql.createPool(process.env.DATABASE_URL!);
-        break;
-
-      default:
-        throw new Error("Type de base de données non supporté ");
-    }
+    this.connection = getAdapter();
   }
 
-  static instanceDatabase(): Database {
-    if (Database.instance === null) {
-      Database.instance = new Database();
+  static async instanceDatabase(): Promise<Database> {
+    if (!Database.instance) {
+      Database.instance = (async () => {
+        const instance = new Database();
+        await instance.connection.initConnection();
+        return instance;
+      })();
     }
 
     return Database.instance;
   }
 
-  getConnection(): any {
+  getConnection(): DatabaseAdapter {
     return this.connection;
-  }
-
-  async executeQuery(sql: string): Promise<any> {
-    switch (process.env.DB_TYPE) {
-      case "postgresql": {
-        const result = await this.connection.query(sql);
-        return result.rows;
-      }
-
-      case "mysql": {
-        const [rows] = await this.connection.execute(sql);
-        return rows;
-      }
-
-      default:
-        throw new Error("Type de base de données pas supporté");
-    }
   }
 }
 
@@ -68,6 +41,9 @@ export async function migrate() {
 
   console.log(fichiers);
 
+  const instance = Database.instanceDatabase();
+  const connection = (await instance).getConnection();
+
   for (const fichier of fichiers) {
     if (!fichier.isFile()) {
       continue;
@@ -78,20 +54,17 @@ export async function migrate() {
       import.meta.url,
     );
     const req = await readFile(migrationUrl, "utf-8");
-    
-    const connection = Database.instanceDatabase().getConnection();
 
     try {
-      await connection.query("BEGIN");
-      await connection.query(req);
+      await connection.executeQuery("BEGIN");
+      await connection.executeQuery(req);
       console.log(`Migration ${fichier.name} exécutée avec succès`);
-      await connection.query("COMMIT");
+      await connection.executeQuery("COMMIT");
     } catch (e) {
-      await connection.query("ROLLBACK");
+      await connection.executeQuery("ROLLBACK");
     } finally {
       console.log("fini");
     }
   }
-
-  await Database.instanceDatabase().getConnection().end();
+  connection.closeConnection();
 }
