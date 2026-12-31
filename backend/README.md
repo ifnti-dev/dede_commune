@@ -112,3 +112,9 @@ Avant de remettre un travail, lancez au minimum :
 pnpm build
 pnpm lint
 ```
+
+
+Pour configurer la bd il faut ajouter dans le fichier `.env` les variables suivantes :
+
+```
+DATABASE_URL=postgresql://utilisateur:motdepasse@hote:port/nom_de_la_base
