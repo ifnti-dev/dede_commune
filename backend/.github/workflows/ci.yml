@@ -2,7 +2,7 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, dev, stephe-cicd]
+    branches: [main, dev, stephe_cicd]
   pull_request:
     branches: [main, dev]
 
