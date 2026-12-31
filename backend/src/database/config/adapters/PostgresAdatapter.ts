@@ -35,9 +35,14 @@ export class PostgresAdapter implements DatabaseAdapter {
     }
   }
 
-  async executeQuery<T>(query: string): Promise<T> {
+  async executeQuery<T>(query: string, values?: Array<string|number>): Promise<T> {
     const pool = this.getPool();
-    const result = await pool.query(query);
+    let result;
+    if (values) {
+      result = await pool.query(query, values);
+    } else {
+      result = await pool.query(query);
+    }
     return result.rows as T;
   }
 }
