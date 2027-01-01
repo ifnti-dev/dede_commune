@@ -21,3 +21,21 @@ test('recuperer un document', async () => {
         status: 'publie',
     });
 });
+
+
+test('créer un document', async () => {
+    const req = {
+        body: {
+            titre: 'Document test',
+            description: 'Description test',
+        },
+    } as any;
+
+    const res = {
+        status: () => res,
+        send: (data: any) => assert.deepStrictEqual(data, req.body),
+    } as any;
+
+    await documentController.create(req, res);
+});
+

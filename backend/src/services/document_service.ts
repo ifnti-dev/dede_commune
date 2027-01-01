@@ -11,4 +11,9 @@ export default class DocumentService {
     async getById(id: number): Promise<Document | null> {
         return await this.documentRepository.findById(id);
     }
+
+    async create(document: Document): Promise<Document> {
+    return await this.documentRepository.create(document);
+    }
+
 }
