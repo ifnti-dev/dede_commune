@@ -7,6 +7,9 @@ import booksRouter from './routes/book_router.js';
 // import { AppError } from './types/api_error.js';
 import { logger } from './utils/logger.js';
 
+import documentRouter from './routes/document_router.js';
+
+
 const server = express();
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -24,7 +27,8 @@ server.use(pinoLoggerHandlerMiddleware(logger));
 server.use('/books', booksRouter);
 server.use('/auth', authRouter);
 
-server.use(apiErrorHandlerMiddleware);
+server.use('/api/documents', documentRouter);
+
 
 server.listen(PORT, HOST, () => {
 	logger.info(`Serveur démarré sur http://${HOST}:${PORT}`);
