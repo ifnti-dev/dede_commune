@@ -22,7 +22,7 @@ DATABASE_URL=postgresql://utilisateur:mot_de_passe@localhost:5432/dede_commune
 Créer un fichier SQL :
 
 ```bash
-pnpm run make:migration -- create_nom_de_table
+pnpm run make:migration  create_nom_de_table
 ```
 
 
