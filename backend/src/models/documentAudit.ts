@@ -1,10 +1,17 @@
-export default interface DocumentAudit {
-    id: number;
-    document: string;
-    titre: string;
-    descriptions: string;
-    contributeur: string;
-    moderateur: string;
-    horodatage: Date;
-    actions: "APPROUVER" | "REJETER";
+
+export interface DocumentAuditEvent {
+  document: string;
+  titre?: string | null;
+  descriptions?: string | null;
+  contributeur: string;
+  moderateur: string;
+  actions: "APPROUVER" | "REJETER";
 }
+
+export interface DocumentAudit extends DocumentAuditEvent {
+  id: number;
+  horodatage: Date;
+}
+
+
+

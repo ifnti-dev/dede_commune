@@ -5,7 +5,7 @@ import mysql from "mysql2/promise";
 
 const { Pool } = pg;
 
-class Database {
+export class Database {
   private static instance: Database | null = null;
   private connection: any;
 

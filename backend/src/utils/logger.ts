@@ -1,6 +1,6 @@
 import { pino } from 'pino';
 
-const level = process.env.LOG_LEVEL ?? 'info';
+const level = process.env.LOG_LEVEL?.trim() || 'info';
 const isDev =
 	process.env.NODE_ENV === 'development' ||
 	process.env.NODE_ENV === 'prod_sandbox';
