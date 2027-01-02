@@ -14,5 +14,8 @@ export const CreateSignalementSchema = Joi.object<Signalement>({
 	severite: Joi.string()
 		.valid(...Object.values(SEVERITE))
 		.required(),
-	contenus: Joi.string().trim().min(1).required(),
+	contenus: Joi.object({
+		captures: Joi.array().items(Joi.string().trim().min(1)).required(),
+	}).required(),
+	
 });

@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS signalements (
 		CHECK (statut IN ('OUVERT', 'ENCOURS', 'ENATTENTE', 'RESOLU')),
 	severite VARCHAR(20) NOT NULL
 		CHECK (severite IN ('CRITIQUE', 'HAUTE', 'MOYENNE', 'FAIBLE')),
-	contenus TEXT NOT NULL,
-	auteur_id INTEGER NOT NULL REFERENCES utilisateurs(id),
+	
+    contenus JSONB NOT NULL DEFAULT '{"captures": []}'::jsonb,
+	utilisateur_id INTEGER NOT NULL REFERENCES utilisateurs(id),
 	created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
