@@ -1,6 +1,13 @@
 import type { Request, Response } from "express";
+import { TraceService } from "../services/trace_service.js";
 
 class TraceController {
+
+    private traceService: TraceService;
+
+    constructor(){
+        this.traceService = new TraceService();
+    }
 
     async createTrace(req: Request, res: Response): Promise<void> {
         console.log("create Trace");

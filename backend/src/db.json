@@ -1,0 +1,11 @@
+{
+    "id": 1,
+    "document": "mon doc",
+    "titre": "mon doc",
+    "descriptions": "une descript de mon doc",
+    "contributeur": "un contributeur de mon doc",
+    "moderateur": "un moderateur de mon doc",
+    "horodatage": "Date",
+    "actions": "APPROUVER"
+
+}
