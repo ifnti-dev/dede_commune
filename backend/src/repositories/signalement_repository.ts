@@ -11,7 +11,7 @@ export default class SignalementRepository {
 		return 'Liste de tous les signalements';
 	}
 
-	// Renvoie un signalement à partir de son id, ou undefined s'il n'existe pas (GET /signalements/:id).
+	// Renvoie un signalement à partir dsignalemente son id, ou undefined s'il n'existe pas (GET /signalements/:id).
 
 	async findById(id: number): Promise<string> {
 		return `Renvoie le signalement ${id}`;
