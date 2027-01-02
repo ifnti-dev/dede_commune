@@ -17,7 +17,7 @@ class DocumentController {
 
     async create(req: Request, res: Response) {
         const document = await this.documentService.create(req.body);
-        res.status(201).send(document);
+        res.send(document);
 }
 
 
