@@ -6,6 +6,7 @@ import authRouter from './routes/auth_router.js';
 import booksRouter from './routes/book_router.js';
 // import { AppError } from './types/api_error.js';
 import { logger } from './utils/logger.js';
+import signalementsRouter from './routes/signalement_router.js';
 
 const server = express();
 
@@ -23,7 +24,7 @@ server.use(pinoLoggerHandlerMiddleware(logger));
 
 server.use('/books', booksRouter);
 server.use('/auth', authRouter);
-
+server.use('/signalements', signalementsRouter);
 server.use(apiErrorHandlerMiddleware);
 
 server.listen(PORT, HOST, () => {
