@@ -114,7 +114,8 @@ pnpm lint
 ```
 
 
-Pour configurer la bd il faut ajouter dans le fichier `.env` les variables suivantes :
+## Base de données
 
-```
-DATABASE_URL=postgresql://utilisateur:motdepasse@hote:port/nom_de_la_base
+Les instructions de connexion à PostgreSQL, de création et d'exécution des
+migrations, d'ajout des seeders et de réinitialisation de la base sont dans le
+[README principal](../README.md).

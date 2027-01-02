@@ -14,3 +14,9 @@ export interface User {
 	prenom: string;
 	email: string;
 }
+
+
+export interface LoginUserInput {
+	email: string;
+	password: string;
+}

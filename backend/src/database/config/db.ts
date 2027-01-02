@@ -36,40 +36,5 @@ export class Database {
 
 }
 
-// new Database() -> ref01
-// new Database() -> ref01 ou ref02
-// new Database() -> ref01 ou ref03
+export const db = (await Database.getInstance()).getAdapter();
 
-export async function migrate() {
-  const migrationsDirUrl = new URL(
-    "../../../src/database/migrations/",
-    import.meta.url,
-  );
-
-  const fichiers = (
-    await fs.readdir(migrationsDirUrl, { withFileTypes: true })
-  ).filter((fichier) => fichier.isFile());
-
-  const instance = await Database.getInstance();
-  const adapter = instance.getAdapter();
-
-  try {
-    for (const fichier of fichiers) {
-      const migrationUrl = new URL(
-        `../../../src/database/migrations/${fichier.name}`,
-        import.meta.url,
-      );
-      const sql = await readFile(migrationUrl, "utf-8");
-
-      try {
-        await adapter.executeQuery(sql);
-        console.log(`Migration ${fichier.name} exécutée avec succès`);
-      } catch (error) {
-        console.error(`Échec de la migration ${fichier.name}:`, error);
-        throw error;
-      }
-    }
-  } finally {
-    await adapter.closeConnection();
-  }
-}
