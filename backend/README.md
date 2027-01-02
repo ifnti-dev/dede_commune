@@ -104,7 +104,7 @@ Les journaux sont écrits dans le dossier `logs/`.
 | `pnpm start`    | lancer la version compilée                           |
 | `pnpm lint`     | vérifier le format et le style avec Biome            |
 | `pnpm lint:fix` | corriger automatiquement certains problèmes de style |
-| `pnpm test`     | commande réservée aux futurs tests                   |
+| `pnpm test`     | lancer les tests unitaires (Jest)                    |
 
 Avant de remettre un travail, lancez au minimum :
 
@@ -112,6 +112,30 @@ Avant de remettre un travail, lancez au minimum :
 pnpm build
 pnpm lint
 ```
+
+## 8. Tests
+
+Les tests unitaires sont exécutés avec **Jest** (API `describe`, `test`, `expect`, etc.).
+
+### Dépendances installées pour les tests
+
+- `jest` : framework de test
+- `@types/jest` : types TypeScript pour Jest
+- `@swc/jest` + `@swc/core` : transformeur TypeScript/ESM utilisé par Jest (le projet utilise TypeScript 7, non compatible avec `ts-jest`)
+
+### Lancer les tests
+
+```bash
+pnpm test
+```
+
+Lancer un fichier de test précis :
+
+```bash
+pnpm test -- src/tests/signalement_repository.test.ts
+```
+
+La configuration Jest se trouve dans `jest.config.js`.
 
 
 ## Base de données

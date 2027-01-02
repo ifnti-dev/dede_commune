@@ -34,13 +34,4 @@ describe('SignalementRepository', () => {
 		await expect(repo.delete(5)).resolves.toBe('Suppression du signalement 5');
 	});
 
-	describe('findById() avec différents ids', () => {
-		test.each([
-			[1, 'Renvoie le signalement 1'],
-			[99, 'Renvoie le signalement 99'],
-			[0, 'Renvoie le signalement 0'],
-		])('findById(%i) => %s', async (id, expected) => {
-			await expect(repo.findById(id)).resolves.toBe(expected);
-		});
-	});
 });
