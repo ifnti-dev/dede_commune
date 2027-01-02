@@ -26,48 +26,7 @@ export class Database {
       case "postgresql":
         return new PostgresAdapter();
       default:
-<<<<<<< HEAD
-        throw new Error("Type de base de données pas supporté");
-    }
-  }
-}
-
-export async function migrate() {
-  const migrationsDirUrl = new URL(
-    "../../../src/database/migrations/",
-    import.meta.url,
-  );
-
-  const fichiers = await fs.readdir(migrationsDirUrl, { withFileTypes: true });
-
-  console.log(fichiers);
-
-  for (const fichier of fichiers) {
-    if (!fichier.isFile()) {
-      continue;
-    }
-
-    const migrationUrl = new URL(
-      `../../../src/database/migrations/${fichier.name}`,
-      import.meta.url,
-    );
-    const req = await readFile(migrationUrl, "utf-8");
-    
-    const connection = Database.instanceDatabase().getConnection();
-
-    try {
-      await connection.query("BEGIN");
-      await connection.query(req);
-      console.log(`Migration ${fichier.name} exécutée avec succès`);
-      await connection.query("COMMIT");
-    } catch (e) {
-      console.error(`Erreur lors de la migration ${fichier.name}:`, e);
-      await connection.query("ROLLBACK");
-    } finally {
-      console.log("fini");
-=======
         throw new AppError("INTERNAL_ERROR", "Base de données non supportée:");
->>>>>>> origin/main
     }
   }
 
@@ -78,4 +37,3 @@ export async function migrate() {
 }
 
 export const db = (await Database.getInstance()).getAdapter();
-

@@ -11,21 +11,18 @@ test("Cas normal", async () => {
 
 
     // Act
-    let resultatObtenu = "";
-    console.log = (message: string) => {
-        resultatObtenu = message;
-    };
-
+    const resultatObtenu = await traceController.getAllTrace(req, res);
 
     // Assert
     console.log(resultatAttendu)
     console.log(resultatObtenu)
-    // assert.strictEqual(resultatAttendu, resultatObtenu);
-    if(resultatAttendu === resultatObtenu){
-        console.log("PASSED........1");
-    }else{
-        console.error("FAILD...........0");
-    }
+    assert.strictEqual(resultatAttendu, resultatObtenu);
+    
+    // if(resultatAttendu === resultatObtenu){
+    //     console.log("PASSED........1");
+    // }else{
+    //     console.error("FAILD...........0");
+    // }
 
 
 });

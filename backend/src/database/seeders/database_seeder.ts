@@ -9,6 +9,7 @@ class DatabaseSeeder implements Seeder{
         this.call = [
             UserSeeder,
             RoleSeeder,
+
         ] 
 
         for (const ClassSeeder of this.call) {
